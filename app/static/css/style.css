@@ -1,0 +1,402 @@
+/* Python Flask SPA - GitLab CI/CD with Shell Executor */
+/* Modern CSS with Python-inspired color scheme */
+
+:root {
+    /* Python Colors */
+    --python-blue: #306998;
+    --python-blue-light: #5A9FD4;
+    --python-yellow: #FFD43B;
+    --python-yellow-light: #FFE873;
+
+    /* Neutral Colors */
+    --bg-primary: #0d1117;
+    --bg-secondary: #161b22;
+    --bg-card: #21262d;
+    --text-primary: #f0f6fc;
+    --text-secondary: #8b949e;
+    --border-color: #30363d;
+
+    /* Status Colors */
+    --success: #3fb950;
+    --warning: #d29922;
+    --error: #f85149;
+    --info: #58a6ff;
+}
+
+* {
+    margin: 0;
+    padding: 0;
+    box-sizing: border-box;
+}
+
+body {
+    font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
+    background: linear-gradient(135deg, var(--bg-primary) 0%, #1a1f2e 100%);
+    color: var(--text-primary);
+    min-height: 100vh;
+    line-height: 1.6;
+}
+
+.container {
+    max-width: 1200px;
+    margin: 0 auto;
+    padding: 2rem;
+}
+
+/* Header Styles */
+header {
+    text-align: center;
+    padding: 3rem 0;
+    border-bottom: 1px solid var(--border-color);
+    margin-bottom: 3rem;
+}
+
+.logo-container {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1rem;
+}
+
+.python-logo svg {
+    filter: drop-shadow(0 4px 8px rgba(48, 105, 152, 0.3));
+}
+
+h1 {
+    font-size: 2.5rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, var(--python-blue-light), var(--python-yellow));
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    background-clip: text;
+}
+
+.subtitle {
+    color: var(--text-secondary);
+    font-size: 1.2rem;
+    margin-top: 0.5rem;
+}
+
+/* Hero Section */
+.hero {
+    text-align: center;
+    padding: 3rem;
+    background: var(--bg-secondary);
+    border-radius: 16px;
+    border: 1px solid var(--border-color);
+    margin-bottom: 3rem;
+}
+
+.success-badge {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    background: rgba(63, 185, 80, 0.15);
+    color: var(--success);
+    padding: 0.5rem 1rem;
+    border-radius: 50px;
+    font-weight: 500;
+    margin-bottom: 1.5rem;
+    border: 1px solid rgba(63, 185, 80, 0.3);
+}
+
+.checkmark {
+    font-size: 1.2rem;
+}
+
+.hero h2 {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+    color: var(--text-primary);
+}
+
+.hero p {
+    color: var(--text-secondary);
+    font-size: 1.1rem;
+}
+
+/* Features Section */
+.features {
+    margin-bottom: 3rem;
+}
+
+.features h3,
+.tech-stack h3,
+.api-info h3,
+.status-panel h3 {
+    font-size: 1.5rem;
+    margin-bottom: 1.5rem;
+    color: var(--text-primary);
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.feature-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+    gap: 1.5rem;
+}
+
+.feature-card {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    transition: all 0.3s ease;
+}
+
+.feature-card:hover {
+    transform: translateY(-4px);
+    border-color: var(--python-blue);
+    box-shadow: 0 8px 24px rgba(48, 105, 152, 0.2);
+}
+
+.feature-icon {
+    font-size: 2rem;
+    margin-bottom: 1rem;
+}
+
+.feature-icon.build { color: var(--python-blue-light); }
+.feature-icon.test { color: var(--python-yellow); }
+.feature-icon.quality { color: var(--success); }
+.feature-icon.docker { color: #2496ED; }
+.feature-icon.deploy { color: #FF9900; }
+.feature-icon.runner { color: #FC6D26; }
+
+.feature-card h4 {
+    font-size: 1.1rem;
+    margin-bottom: 0.5rem;
+    color: var(--text-primary);
+}
+
+.feature-card p {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Tech Stack Section */
+.tech-stack {
+    margin-bottom: 3rem;
+}
+
+.tech-badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.75rem;
+}
+
+.badge {
+    padding: 0.5rem 1rem;
+    border-radius: 8px;
+    font-size: 0.9rem;
+    font-weight: 500;
+    border: 1px solid;
+}
+
+.badge.python {
+    background: rgba(48, 105, 152, 0.15);
+    border-color: var(--python-blue);
+    color: var(--python-blue-light);
+}
+
+.badge.flask {
+    background: rgba(0, 0, 0, 0.3);
+    border-color: #000;
+    color: #fff;
+}
+
+.badge.pip {
+    background: rgba(255, 212, 59, 0.15);
+    border-color: var(--python-yellow);
+    color: var(--python-yellow);
+}
+
+.badge.pytest {
+    background: rgba(0, 157, 224, 0.15);
+    border-color: #009DE0;
+    color: #009DE0;
+}
+
+.badge.docker {
+    background: rgba(36, 150, 237, 0.15);
+    border-color: #2496ED;
+    color: #2496ED;
+}
+
+.badge.gitlab {
+    background: rgba(252, 109, 38, 0.15);
+    border-color: #FC6D26;
+    color: #FC6D26;
+}
+
+.badge.k8s {
+    background: rgba(50, 108, 229, 0.15);
+    border-color: #326CE5;
+    color: #326CE5;
+}
+
+.badge.aws {
+    background: rgba(255, 153, 0, 0.15);
+    border-color: #FF9900;
+    color: #FF9900;
+}
+
+/* API Info Section */
+.api-info {
+    margin-bottom: 3rem;
+}
+
+.endpoint-list {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    overflow: hidden;
+}
+
+.endpoint {
+    display: flex;
+    align-items: center;
+    gap: 1rem;
+    padding: 1rem 1.5rem;
+    border-bottom: 1px solid var(--border-color);
+}
+
+.endpoint:last-child {
+    border-bottom: none;
+}
+
+.method {
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+}
+
+.method.get {
+    background: rgba(63, 185, 80, 0.15);
+    color: var(--success);
+}
+
+.endpoint code {
+    font-family: 'JetBrains Mono', 'Fira Code', monospace;
+    background: var(--bg-card);
+    padding: 0.25rem 0.75rem;
+    border-radius: 4px;
+    color: var(--python-yellow);
+    min-width: 120px;
+}
+
+.endpoint .desc {
+    color: var(--text-secondary);
+    font-size: 0.9rem;
+}
+
+/* Status Panel */
+.status-panel {
+    background: var(--bg-secondary);
+    border: 1px solid var(--border-color);
+    border-radius: 12px;
+    padding: 1.5rem;
+    margin-bottom: 3rem;
+}
+
+.status-content {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+}
+
+.status-item {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.status-label {
+    color: var(--text-secondary);
+    font-size: 0.85rem;
+}
+
+.status-value {
+    color: var(--text-primary);
+    font-weight: 500;
+}
+
+.status-value.online {
+    color: var(--success);
+}
+
+/* Footer */
+footer {
+    text-align: center;
+    padding: 2rem 0;
+    border-top: 1px solid var(--border-color);
+    color: var(--text-secondary);
+}
+
+footer .small {
+    font-size: 0.85rem;
+    margin-top: 0.5rem;
+    opacity: 0.7;
+}
+
+/* Responsive Design */
+@media (max-width: 768px) {
+    .container {
+        padding: 1rem;
+    }
+
+    .logo-container {
+        flex-direction: column;
+    }
+
+    h1 {
+        font-size: 1.8rem;
+    }
+
+    .hero {
+        padding: 2rem 1rem;
+    }
+
+    .feature-grid {
+        grid-template-columns: 1fr;
+    }
+
+    .endpoint {
+        flex-wrap: wrap;
+    }
+}
+
+/* Animations */
+@keyframes fadeIn {
+    from {
+        opacity: 0;
+        transform: translateY(20px);
+    }
+    to {
+        opacity: 1;
+        transform: translateY(0);
+    }
+}
+
+.hero,
+.features,
+.tech-stack,
+.api-info,
+.status-panel {
+    animation: fadeIn 0.6s ease-out forwards;
+}
+
+.features { animation-delay: 0.1s; }
+.tech-stack { animation-delay: 0.2s; }
+.api-info { animation-delay: 0.3s; }
+.status-panel { animation-delay: 0.4s; }
+
+/* Loading State */
+.loading {
+    color: var(--text-secondary);
+    font-style: italic;
+}

@@ -1,0 +1,148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Python Flask SPA - GitLab CI/CD</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+</head>
+<body>
+    <div class="container">
+        <header>
+            <div class="logo-container">
+                <div class="python-logo">
+                    <svg viewBox="0 0 110 110" width="80" height="80">
+                        <defs>
+                            <linearGradient id="python-gradient-1" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#5A9FD4"/>
+                                <stop offset="100%" style="stop-color:#306998"/>
+                            </linearGradient>
+                            <linearGradient id="python-gradient-2" x1="0%" y1="0%" x2="100%" y2="100%">
+                                <stop offset="0%" style="stop-color:#FFD43B"/>
+                                <stop offset="100%" style="stop-color:#FFE873"/>
+                            </linearGradient>
+                        </defs>
+                        <path fill="url(#python-gradient-1)" d="M54.3,12.5c-20.8,0-19.5,9-19.5,9l0,9.3h19.8v2.8H23.3c0,0-13.3-1.5-13.3,19.5s11.6,20.2,11.6,20.2h6.9v-9.7c0,0-0.4-11.6,11.4-11.6h19.7c0,0,11-0.2,11-10.7V23.8C70.7,23.8,72.3,12.5,54.3,12.5z M40.7,19.1c2,0,3.6,1.6,3.6,3.6c0,2-1.6,3.6-3.6,3.6c-2,0-3.6-1.6-3.6-3.6C37.1,20.7,38.7,19.1,40.7,19.1z"/>
+                        <path fill="url(#python-gradient-2)" d="M55.7,97.5c20.8,0,19.5-9,19.5-9l0-9.3H55.3v-2.8h31.3c0,0,13.3,1.5,13.3-19.5s-11.6-20.2-11.6-20.2h-6.9v9.7c0,0,0.4,11.6-11.4,11.6H50.4c0,0-11,0.2-11,10.7v17.5C39.3,86.2,37.7,97.5,55.7,97.5z M69.3,90.9c-2,0-3.6-1.6-3.6-3.6c0-2,1.6-3.6,3.6-3.6c2,0,3.6,1.6,3.6,3.6C72.9,89.3,71.3,90.9,69.3,90.9z"/>
+                    </svg>
+                </div>
+                <h1>Python Flask SPA</h1>
+            </div>
+            <p class="subtitle">GitLab CI/CD with Shell Executor</p>
+        </header>
+
+        <main>
+            <section class="hero">
+                <div class="success-badge">
+                    <span class="checkmark">&#10003;</span>
+                    <span>Deployment Successful</span>
+                </div>
+                <h2>Congratulations!</h2>
+                <p>Your Python Flask application is running successfully.</p>
+            </section>
+
+            <section class="features">
+                <h3>Pipeline Features</h3>
+                <div class="feature-grid">
+                    <div class="feature-card">
+                        <div class="feature-icon build">&#128295;</div>
+                        <h4>Build Stage</h4>
+                        <p>pip install dependencies from requirements.txt</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon test">&#128270;</div>
+                        <h4>Test Stage</h4>
+                        <p>SAST security testing with pytest</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon quality">&#128200;</div>
+                        <h4>SonarQube</h4>
+                        <p>Code quality and coverage analysis</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon docker">&#128230;</div>
+                        <h4>Package Stage</h4>
+                        <p>Docker build and push to registry</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon deploy">&#9729;</div>
+                        <h4>Deploy Stage</h4>
+                        <p>Kubernetes deployment to AWS EKS</p>
+                    </div>
+                    <div class="feature-card">
+                        <div class="feature-icon runner">&#128421;</div>
+                        <h4>Shell Executor</h4>
+                        <p>Self-managed GitLab Runner</p>
+                    </div>
+                </div>
+            </section>
+
+            <section class="tech-stack">
+                <h3>Technology Stack</h3>
+                <div class="tech-badges">
+                    <span class="badge python">Python 3.x</span>
+                    <span class="badge flask">Flask</span>
+                    <span class="badge pip">pip</span>
+                    <span class="badge pytest">pytest</span>
+                    <span class="badge docker">Docker</span>
+                    <span class="badge gitlab">GitLab CI/CD</span>
+                    <span class="badge k8s">Kubernetes</span>
+                    <span class="badge aws">AWS EKS</span>
+                </div>
+            </section>
+
+            <section class="api-info">
+                <h3>API Endpoints</h3>
+                <div class="endpoint-list">
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <code>/</code>
+                        <span class="desc">Home page</span>
+                    </div>
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <code>/health</code>
+                        <span class="desc">Health check</span>
+                    </div>
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/info</code>
+                        <span class="desc">Application info</span>
+                    </div>
+                    <div class="endpoint">
+                        <span class="method get">GET</span>
+                        <code>/api/status</code>
+                        <span class="desc">Status details</span>
+                    </div>
+                </div>
+            </section>
+
+            <section class="status-panel" id="status-panel">
+                <h3>Live Status</h3>
+                <div class="status-content">
+                    <div class="status-item">
+                        <span class="status-label">Application:</span>
+                        <span class="status-value" id="app-status">Checking...</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Version:</span>
+                        <span class="status-value" id="app-version">-</span>
+                    </div>
+                    <div class="status-item">
+                        <span class="status-label">Framework:</span>
+                        <span class="status-value" id="app-framework">-</span>
+                    </div>
+                </div>
+            </section>
+        </main>
+
+        <footer>
+            <p>Python Flask SPA with GitLab CI/CD - Shell Executor</p>
+            <p class="small">Deployed on Kubernetes (AWS EKS)</p>
+        </footer>
+    </div>
+
+    <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+</body>
+</html>

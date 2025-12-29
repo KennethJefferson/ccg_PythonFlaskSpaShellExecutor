@@ -1,0 +1,242 @@
+# Python Flask SPA - GitLab CI/CD Pipeline
+# Self-Managed Runner with Shell Executor
+# ============================================================================
+
+# ============================================================================
+# Pipeline Stages
+# ============================================================================
+stages:
+  - build
+  - test
+  - sonarqube
+  - package
+  - deploy
+
+# ============================================================================
+# Global Variables
+# ============================================================================
+variables:
+  # Docker settings
+  DOCKER_TLS_CERTDIR: ""
+  # Application settings
+  APP_NAME: "python-flask-spa"
+  # Image tag
+  IMAGE_TAG: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+
+# ============================================================================
+# Build Stage - Install Dependencies
+# ============================================================================
+build_job:
+  stage: build
+  tags:
+    - ec2
+    - shell
+  script:
+    - echo "=== Installing Python Dependencies ==="
+    - python3 --version
+    - pip3 --version
+    - pip3 install -r requirements.txt
+  artifacts:
+    paths:
+      - .
+    expire_in: 1 hour
+
+# ============================================================================
+# Test Stage - SAST Security Testing
+# ============================================================================
+sast:
+  stage: test
+  tags:
+    - ec2
+    - shell
+  script:
+    - echo "=== Running SAST Analysis ==="
+    - pip3 install bandit safety
+    # Run Bandit for Python security linting
+    - bandit -r app/ -f json -o bandit-report.json || true
+    # Check for known vulnerabilities in dependencies
+    - pip3 freeze > installed-packages.txt
+    - safety check -r installed-packages.txt --output json > safety-report.json || true
+    - echo "=== SAST Analysis Complete ==="
+  artifacts:
+    paths:
+      - bandit-report.json
+      - safety-report.json
+    expire_in: 1 week
+  allow_failure: true
+
+# Alternatively, use GitLab's built-in SAST template
+# include:
+#   - template: Security/SAST.gitlab-ci.yml
+
+# ============================================================================
+# Unit Test Stage - pytest
+# ============================================================================
+unit_test:
+  stage: test
+  tags:
+    - ec2
+    - shell
+  script:
+    - echo "=== Running Unit Tests ==="
+    - pip3 install -r requirements.txt
+    - python3 -m pytest tests/ -v --junitxml=test-results.xml --cov=app --cov-report=xml:coverage.xml --cov-report=html:htmlcov
+    - echo "=== Unit Tests Complete ==="
+  artifacts:
+    paths:
+      - test-results.xml
+      - coverage.xml
+      - htmlcov/
+    reports:
+      junit: test-results.xml
+      coverage_report:
+        coverage_format: cobertura
+        path: coverage.xml
+    expire_in: 1 week
+  coverage: '/TOTAL.*\s+(\d+%)$/'
+
+# ============================================================================
+# SonarQube Stage - Code Quality Analysis
+# ============================================================================
+sonarqube_job:
+  stage: sonarqube
+  tags:
+    - ec2
+    - shell
+  variables:
+    SONAR_USER_HOME: "${CI_PROJECT_DIR}/.sonar"
+    GIT_DEPTH: "0"
+  script:
+    - echo "=== Running SonarQube Analysis ==="
+    # Download and setup sonar-scanner if not available
+    - |
+      if ! command -v sonar-scanner &> /dev/null; then
+        echo "Installing sonar-scanner..."
+        wget -q https://binaries.sonarsource.com/Distribution/sonar-scanner-cli/sonar-scanner-cli-5.0.1.3006-linux.zip
+        unzip -q sonar-scanner-cli-*.zip
+        export PATH=$PATH:$(pwd)/sonar-scanner-*/bin
+      fi
+    - sonar-scanner
+      -Dsonar.projectKey=$CI_PROJECT_NAME
+      -Dsonar.sources=app
+      -Dsonar.tests=tests
+      -Dsonar.host.url=$SONAR_HOST_URL
+      -Dsonar.token=$SONAR_TOKEN
+      -Dsonar.python.coverage.reportPaths=coverage.xml
+      -Dsonar.python.xunit.reportPath=test-results.xml
+    - echo "=== SonarQube Analysis Complete ==="
+  dependencies:
+    - unit_test
+  allow_failure: true
+  rules:
+    - if: $SONAR_HOST_URL && $SONAR_TOKEN
+      when: always
+    - when: never
+
+# ============================================================================
+# Package Stage - Docker Build and Push
+# ============================================================================
+package_job:
+  stage: package
+  tags:
+    - ec2
+    - shell
+  script:
+    - echo "=== Building Docker Image ==="
+    - docker --version
+    # Login to GitLab Container Registry
+    - docker login -u $CI_REGISTRY_USER -p $CI_REGISTRY_PASSWORD $CI_REGISTRY
+    # Build the Docker image
+    - docker build -t $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA -t $CI_REGISTRY_IMAGE:latest .
+    # Push to registry
+    - docker push $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA
+    - docker push $CI_REGISTRY_IMAGE:latest
+    - echo "=== Docker Image Pushed Successfully ==="
+    - echo "Image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA"
+  only:
+    - main
+    - master
+
+# ============================================================================
+# Deploy Stage - Kubernetes Deployment to EKS
+# ============================================================================
+deploy_job:
+  stage: deploy
+  tags:
+    - ec2
+    - shell
+  script:
+    - echo "=== Deploying to Kubernetes (EKS) ==="
+    # Configure AWS credentials
+    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - aws configure set default.region $AWS_DEFAULT_REGION
+    # Update kubeconfig for EKS
+    - aws eks update-kubeconfig --name python-project --region $AWS_DEFAULT_REGION
+    # Update the image in the deployment manifest
+    - sed -i "s|image:.*|image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA|g" application.yml
+    # Apply the Kubernetes manifest
+    - kubectl apply -f application.yml
+    # Wait for rollout to complete
+    - kubectl rollout status deployment/python-flask-deployment -n python-flask-app --timeout=300s
+    # Get the LoadBalancer URL
+    - echo "=== Deployment Complete ==="
+    - kubectl get svc python-flask-service -n python-flask-app -o wide
+  dependencies:
+    - package_job
+  environment:
+    name: production
+    url: http://python-flask-app.example.com
+  only:
+    - main
+    - master
+  when: manual
+
+# ============================================================================
+# Deploy Stage - Staging Environment (Auto)
+# ============================================================================
+deploy_staging:
+  stage: deploy
+  tags:
+    - ec2
+    - shell
+  script:
+    - echo "=== Deploying to Staging ==="
+    - aws configure set aws_access_key_id $AWS_ACCESS_KEY_ID
+    - aws configure set aws_secret_access_key $AWS_SECRET_ACCESS_KEY
+    - aws configure set default.region $AWS_DEFAULT_REGION
+    - aws eks update-kubeconfig --name python-project --region $AWS_DEFAULT_REGION
+    # Create staging namespace if not exists
+    - kubectl create namespace python-flask-staging --dry-run=client -o yaml | kubectl apply -f -
+    # Update manifest for staging
+    - sed -i "s|namespace: python-flask-app|namespace: python-flask-staging|g" application.yml
+    - sed -i "s|image:.*|image: $CI_REGISTRY_IMAGE:$CI_COMMIT_SHORT_SHA|g" application.yml
+    - sed -i "s|replicas: 3|replicas: 1|g" application.yml
+    - kubectl apply -f application.yml
+    - kubectl rollout status deployment/python-flask-deployment -n python-flask-staging --timeout=180s
+    - echo "=== Staging Deployment Complete ==="
+  dependencies:
+    - package_job
+  environment:
+    name: staging
+  only:
+    - develop
+    - feature/*
+  when: on_success
+
+# ============================================================================
+# Cleanup Job (Optional)
+# ============================================================================
+cleanup:
+  stage: .post
+  tags:
+    - ec2
+    - shell
+  script:
+    - echo "=== Cleaning up ==="
+    # Remove old Docker images to save space
+    - docker image prune -f --filter "until=24h"
+    # Remove dangling images
+    - docker images -f "dangling=true" -q | xargs -r docker rmi || true
+  when: always
+  allow_failure: true
